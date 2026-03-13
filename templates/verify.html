@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}Verify Face - TalentAI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8 col-lg-6">
+        <div class="glass-panel p-5 rounded-4 animate-up text-center">
+            <h2 class="fw-bold mb-4"
+                style="background: linear-gradient(to right, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                Live Face Verification</h2>
+            <p class="text-light mb-4 text-opacity-75">Position your face clearly in the camera frame and enter your
+                Candidate ID to authenticate.</p>
+
+            <div class="mb-4 text-start">
+                <label for="candidate_id" class="form-label">Candidate ID (Email)</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-secondary text-primary"><i
+                            class="bi bi-person-badge"></i></span>
+                    <input type="email" class="form-control border-secondary" id="candidate_id"
+                        placeholder="Enter your registered email">
+                </div>
+            </div>
+
+            <div class="video-container mb-4 position-relative mx-auto rounded-4 overflow-hidden shadow-lg border border-secondary"
+                style="width: 100%; max-width: 400px; background: #000;">
+                <video id="video" class="w-100 h-100 object-fit-cover" autoplay playsinline></video>
+                <div class="position-absolute top-0 start-0 w-100 h-100 pointer-events-none"
+                    style="border: 2px solid rgba(129, 140, 248, 0.5); border-radius: inherit;"></div>
+            </div>
+
+            <button id="verifyBtn" onclick="captureAndVerify()"
+                class="btn btn-primary btn-lg w-100 rounded-pill shadow-sm"
+                style="background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); border: none;">
+                <i class="bi bi-camera me-2"></i> Capture & Verify Identity
+            </button>
+
+            <div id="result-container" class="mt-4 d-none p-3 rounded-3" style="background: rgba(0,0,0,0.2);">
+                <p id="result" class="mb-0 fs-5 fw-medium"></p>
+            </div>
+
+            <canvas id="canvas" class="d-none"></canvas>
+        </div>
+    </div>
+</div>
+
+<style>
+    .animate-up {
+        animation: fadeInUp 0.6s ease-out forwards;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .video-container::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 60%;
+        height: 75%;
+        border: 2px dashed rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const video = document.getElementById("video");
+    const verifyBtn = document.getElementById("verifyBtn");
+    const resultContainer = document.getElementById("result-container");
+    const resultText = document.getElementById("result");
+
+    // Start webcam
+    navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } })
+        .then(stream => { video.srcObject = stream; })
+        .catch(err => { alert("Camera access denied or not available. " + err.message); });
+
+    function captureAndVerify() {
+        const candidateId = document.getElementById("candidate_id").value;
+        if (!candidateId) {
+            alert("Please enter a Candidate ID (Email)");
+            return;
+        }
+
+        // UI Loading state
+        verifyBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Processing...';
+        verifyBtn.disabled = true;
+
+        const canvas = document.getElementById("canvas");
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        const imageData = canvas.toDataURL("image/jpeg", 0.9);
+
+        fetch("/api/verify?t=" + new Date().getTime(), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ candidate_id: candidateId, image: imageData })
+        })
+            .then(res => res.json())
+            .then(data => {
+                resultContainer.classList.remove("d-none");
+                if (data.success) {
+                    resultContainer.className = "mt-4 p-3 rounded-3 bg-success bg-opacity-25 border border-success border-opacity-50 text-success animate-up";
+                    resultText.innerHTML = `<i class="bi bi-check-circle-fill me-2"></i> <strong>Verified!</strong> Welcome back, ${data.name}. <br><small>Distance Score: ${data.distance ? data.distance.toFixed(4) : 'N/A'}</small>`;
+                } else {
+                    resultContainer.className = "mt-4 p-3 rounded-3 bg-danger bg-opacity-25 border border-danger border-opacity-50 text-danger animate-up";
+                    let msg = `<i class="bi bi-exclamation-triangle-fill me-2"></i> <strong>Failed!</strong> ${data.message || 'Face identity does not match.'}`;
+                    if (data.distance !== undefined && data.distance !== null) {
+                        msg += ` <br><small>Distance Score: ${data.distance.toFixed(4)}</small>`;
+                    }
+                    resultText.innerHTML = msg;
+                }
+            })
+            .catch(err => {
+                alert("Error communicating with server: " + err);
+            })
+            .finally(() => {
+                verifyBtn.innerHTML = '<i class="bi bi-camera me-2"></i> Capture & Verify Identity';
+                verifyBtn.disabled = false;
+            });
+    }
+</script>
+<!-- Add Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+{% endblock %}

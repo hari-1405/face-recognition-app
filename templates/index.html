@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}TalentAI - Modern Recruitment{% endblock %}
+
+{% block content %}
+<div class="row align-items-center vh-100 justify-content-center text-center mt-n5" style="margin-top: -100px;">
+    <div class="col-lg-8 animate-up glass-panel p-5 rounded-4">
+        <h1 class="display-4 fw-bold mb-4"
+            style="background: linear-gradient(to right, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            AI-Powered Talent Acquisition</h1>
+        <p class="lead mb-5 text-dark fw-medium" style="color: #e2e8f0 !important;">
+            Streamline your hiring process with cutting-edge face recognition and automated resume parsing.
+            Register candidates, authenticate with confidence, and make data-driven decisions.
+        </p>
+        <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg px-5 gap-3 rounded-pill shadow"
+                style="background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); border: none;">Register
+                Candidate</a>
+            <a href="{{ url_for('verify') }}" class="btn btn-outline-light btn-lg px-5 rounded-pill shadow">Verify
+                Face</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .animate-up {
+        animation: fadeInUp 0.8s ease-out forwards;
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    @keyframes fadeInUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}

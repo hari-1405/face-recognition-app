@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+
+{% block title %}Register Candidate - TalentAI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-lg-8 animate-up">
+        <div class="glass-panel p-5 rounded-4 shadow-lg border-0">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold mb-3"
+                    style="background: linear-gradient(to right, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                    Candidate Registration</h2>
+                <p class="text-light text-opacity-75">Upload your details, a clear face photo, and resume for AI
+                    processing.</p>
+            </div>
+
+            <!-- Show message if passed from flask (optional) -->
+            {% if msg %}
+            <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>{{ msg }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endif %}
+
+            <form action="/register" method="POST" enctype="multipart/form-data" autocomplete="off"
+                class="needs-validation" novalidate>
+
+                <h5 class="text-white mb-3 pb-2 border-bottom border-secondary border-opacity-50"><i
+                        class="bi bi-person-lines-fill me-2 text-primary"></i>Personal Information</h5>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <label for="name" class="form-label">Full Name <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-secondary text-light"><i
+                                    class="bi bi-person"></i></span>
+                            <input id="name" type="text" class="form-control border-secondary" name="name"
+                                placeholder="John Doe" required>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="email" class="form-label">Email Address <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-secondary text-light"><i
+                                    class="bi bi-envelope"></i></span>
+                            <input id="email" type="email" class="form-control border-secondary" name="email"
+                                placeholder="name@example.com" required>
+                        </div>
+                    </div>
+                </div>
+
+                <h5 class="text-white mb-3 pb-2 border-bottom border-secondary border-opacity-50 mt-4"><i
+                        class="bi bi-link-45deg me-2 text-primary"></i>Social Profiles <span
+                        class="text-muted fs-6 fw-normal">(Optional)</span></h5>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <label for="linkedin" class="form-label">LinkedIn Profile</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-secondary text-info"><i
+                                    class="bi bi-linkedin"></i></span>
+                            <input id="linkedin" type="url" class="form-control border-secondary" name="linkedin"
+                                placeholder="https://linkedin.com/in/username">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="github" class="form-label">GitHub Profile</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-secondary text-light"><i
+                                    class="bi bi-github"></i></span>
+                            <input id="github" type="url" class="form-control border-secondary" name="github"
+                                placeholder="https://github.com/username">
+                        </div>
+                    </div>
+                </div>
+
+                <h5 class="text-white mb-3 pb-2 border-bottom border-secondary border-opacity-50 mt-4"><i
+                        class="bi bi-file-earmark-arrow-up-fill me-2 text-primary"></i>Documents</h5>
+
+                <div class="row g-4 mb-5">
+                    <div class="col-md-6">
+                        <label for="photo" class="form-label">Clear Face Photo <span
+                                class="text-danger">*</span></label>
+                        <input id="photo" type="file" class="form-control border-secondary" name="photo"
+                            accept=".jpg,.jpeg,.png" required onchange="previewImage(this);">
+                        <div class="form-text text-light text-opacity-50"><i class="bi bi-info-circle me-1"></i>Only
+                            JPG/PNG accepted. Face must be clearly visible for AI encoding.</div>
+
+                        <!-- Photo Preview -->
+                        <div class="mt-3 text-center d-none" id="previewWrap">
+                            <div class="position-relative d-inline-block">
+                                <img id="photoPreview" alt="Photo Preview"
+                                    class="img-thumbnail rounded-circle shadow border-info"
+                                    style="width: 120px; height: 120px; object-fit: cover; background: rgba(0,0,0,0.5);">
+                                <span
+                                    class="position-absolute bottom-0 end-0 p-2 bg-success border border-light rounded-circle">
+                                    <span class="visually-hidden">Valid image</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="resume" class="form-label">Resume / CV <span class="text-danger">*</span></label>
+                        <input id="resume" type="file" class="form-control border-secondary mb-1" name="resume"
+                            accept=".pdf" required>
+                        <div class="form-text text-light text-opacity-50"><i class="bi bi-info-circle me-1"></i>Only PDF
+                            format. Our AI will automatically extract your skills and experience.</div>
+
+                        <div
+                            class="p-3 mt-3 rounded-3 border border-secondary border-opacity-50 bg-dark bg-opacity-25 text-center">
+                            <i class="bi bi-file-earmark-pdf text-danger" style="font-size: 2rem;"></i>
+                            <p class="mb-0 text-light mt-2 small" id="pdfFileName">No PDF selected</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top border-secondary border-opacity-50">
+                    <button class="btn btn-outline-light px-4 rounded-pill" type="reset" id="resetBtn"><i
+                            class="bi bi-arrow-counterclockwise me-2"></i>Clear Form</button>
+                    <button class="btn btn-primary btn-lg px-5 rounded-pill shadow-lg" type="submit"
+                        style="background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); border: none;">
+                        <i class="bi bi-person-plus-fill me-2"></i>Register Now
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .animate-up {
+        animation: fadeInUp 0.6s ease-out forwards;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Form validation
+    (function () {
+        'use strict'
+        var forms = document.querySelectorAll('.needs-validation')
+        Array.prototype.slice.call(forms)
+            .forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    }
+                    form.classList.add('was-validated')
+                }, false)
+            })
+    })()
+
+    // Image preview
+    function previewImage(input) {
+        const wrap = document.getElementById('previewWrap');
+        const preview = document.getElementById('photoPreview');
+
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                preview.src = e.target.result;
+                wrap.classList.remove('d-none');
+            }
+            reader.readAsDataURL(input.files[0]);
+        } else {
+            wrap.classList.add('d-none');
+            preview.src = "";
+        }
+    }
+
+    // PDF filename display
+    document.getElementById('resume').addEventListener('change', function (e) {
+        const fileNameDisplay = document.getElementById('pdfFileName');
+        if (e.target.files.length > 0) {
+            fileNameDisplay.textContent = e.target.files[0].name;
+            fileNameDisplay.classList.add('text-success');
+            fileNameDisplay.classList.remove('text-light');
+        } else {
+            fileNameDisplay.textContent = 'No PDF selected';
+            fileNameDisplay.classList.remove('text-success');
+            fileNameDisplay.classList.add('text-light');
+        }
+    });
+
+    // Reset handlers
+    document.getElementById('resetBtn').addEventListener('click', function () {
+        document.getElementById('previewWrap').classList.add('d-none');
+        document.getElementById('photoPreview').src = "";
+
+        const fileNameDisplay = document.getElementById('pdfFileName');
+        fileNameDisplay.textContent = 'No PDF selected';
+        fileNameDisplay.classList.remove('text-success');
+        fileNameDisplay.classList.add('text-light');
+
+        document.querySelector('.needs-validation').classList.remove('was-validated');
+    });
+</script>
+<!-- Add Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+{% endblock %}

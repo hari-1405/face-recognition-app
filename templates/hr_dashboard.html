@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}HR Dashboard - Live Evaluation{% endblock %}
+
+{% block content %}
+<div class="row mb-4 mt-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="fw-bold text-dark mb-0">Live Evaluation Dashboard</h2>
+            <p class="text-muted small mb-0"><i class="bi bi-broadcast me-1 text-danger animate-pulse"></i> Live Sessions</p>
+        </div>
+        <span class="badge bg-primary rounded-pill fs-6 px-3 py-2 shadow-sm">{{ candidates|length }} Verified Candidate(s)</span>
+    </div>
+</div>
+
+{% for candidate in candidates %}
+<div class="row g-4 mb-5">
+    <!-- Left Pane: "Live Video" Feed -->
+    <div class="col-lg-8">
+        <div class="video-panel position-relative rounded-4 overflow-hidden shadow-lg h-100" style="background: #1a1a1a; min-height: 500px; border: 1px solid #333;">
+            
+            <!-- Live & Recording Indicators -->
+            <div class="position-absolute top-0 start-0 p-3 w-100 d-flex justify-content-between z-index-2">
+                <span class="badge bg-danger bg-opacity-75 text-white shadow"><i class="bi bi-record-circle-fill blink-me me-1"></i> REC</span>
+                <span class="badge bg-dark bg-opacity-50 text-light font-monospace">{{ candidate.verified_time.strftime('%H:%M:%S') if candidate.verified_time else '00:00:00' }}</span>
+            </div>
+
+            <!-- Main Video / Photo Area -->
+            <div class="d-flex align-items-center justify-content-center h-100 p-4">
+                {% if candidate.photo_path %}
+                <img src="{{ url_for('static', filename='uploads/photos/' ~ candidate.photo_path.split('/')[-1].split('\\')[-1]) }}"
+                    alt="{{ candidate.name }} Live Feed"
+                    class="img-fluid rounded-4 shadow-lg"
+                    style="max-height: 400px; border: 2px solid rgba(255,255,255,0.1); object-fit: cover; width: 100%;">
+                {% else %}
+                <div class="bg-secondary bg-gradient text-white rounded-circle shadow d-flex align-items-center justify-content-center"
+                    style="width: 250px; height: 250px; font-size: 6rem; font-weight: bold;">
+                    {{ candidate.name[0] | upper }}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Participant Name Label -->
+            <div class="position-absolute bottom-0 start-0 p-3 z-index-2 w-100" style="background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);">
+                <span class="badge bg-dark bg-opacity-75 text-light px-3 py-2 fs-6 mb-4">
+                    <i class="bi bi-mic-mute-fill text-danger me-2"></i> {{ candidate.name }}
+                </span>
+            </div>
+
+            <!-- Mock Controls Bar -->
+            <div class="position-absolute bottom-0 start-50 translate-middle-x mb-3 d-flex gap-3 z-index-3">
+                <button class="btn btn-dark btn-sm rounded-circle shadow control-btn" style="width: 45px; height: 45px;"><i class="bi bi-mic text-white fs-5"></i></button>
+                <button class="btn btn-dark btn-sm rounded-circle shadow control-btn" style="width: 45px; height: 45px;"><i class="bi bi-camera-video text-white fs-5"></i></button>
+                <button class="btn btn-dark btn-sm rounded-circle shadow control-btn" style="width: 45px; height: 45px;"><i class="bi bi-display text-white fs-5"></i></button>
+                <button class="btn btn-danger btn-sm rounded-pill shadow px-4 control-btn fw-bold">End</button>
+            </div>
+            
+        </div>
+    </div>
+
+    <!-- Right Pane: Candidate Info Sidebar -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-lg rounded-4 h-100 flex-column" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);">
+            <div class="card-header bg-transparent border-bottom-0 pt-4 pb-0 px-4">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h4 class="fw-bold text-primary mb-0">{{ candidate.name }}</h4>
+                    {% if candidate.is_authenticated %}
+                    <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50 rounded-pill px-2 py-1" style="font-size: 0.75rem;">
+                        <i class="bi bi-shield-check me-1"></i> Verified
+                    </span>
+                    {% endif %}
+                </div>
+                <p class="text-muted small mb-0"><i class="bi bi-envelope"></i> {{ candidate.email }}</p>
+                <div class="d-flex gap-2 mt-2">
+                    {% if candidate.linkedin %}
+                    <a href="{{ candidate.linkedin }}" target="_blank" class="text-primary" title="LinkedIn"><i class="bi bi-linkedin fs-5"></i></a>
+                    {% endif %}
+                    {% if candidate.github %}
+                    <a href="{{ candidate.github }}" target="_blank" class="text-dark" title="GitHub"><i class="bi bi-github fs-5"></i></a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card-body px-4 py-3 flex-grow-1 overflow-auto">
+                <!-- AI Verification Metrics -->
+                <div class="bg-light p-3 rounded-3 border border-secondary border-opacity-25 mb-4 shadow-sm">
+                    <h6 class="fw-bold text-uppercase text-secondary mb-2" style="font-size: 0.75rem; letter-spacing: 0.5px;">AI Verification Metrics</h6>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-dark small fw-medium">Distance Score</span>
+                        <span class="badge bg-primary rounded-pill">{{ "%.4f"|format(candidate.distance_score) if candidate.distance_score else 'N/A' }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-dark small fw-medium">Timestamp</span>
+                        <span class="text-muted small">{{ candidate.verified_time.strftime('%Y-%m-%d %H:%M') if candidate.verified_time else 'N/A' }}</span>
+                    </div>
+                </div>
+
+                <!-- Skills -->
+                <h6 class="fw-bold text-uppercase text-secondary mb-2" style="font-size: 0.75rem; letter-spacing: 0.5px;">Extracted Skills</h6>
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    {% if candidate.skills %}
+                        {% for skill in candidate.skills.split(',')[:10] %}
+                        <span class="badge bg-info bg-opacity-10 text-primary border border-info border-opacity-25 rounded-pill px-2 py-1" style="font-size: 0.7rem;">{{ skill.strip() }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted fst-italic small mb-0">No skills identified.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Context/Experience Overview -->
+                <h6 class="fw-bold text-uppercase text-secondary mb-2" style="font-size: 0.75rem; letter-spacing: 0.5px;">AI Resume Summary</h6>
+                <div class="bg-white p-3 rounded-3 border border-secondary border-opacity-10" style="max-height: 150px; overflow-y: auto;">
+                    <p class="small text-dark mb-0 lh-sm">{{ candidate.education or candidate.projects or "Awaiting full resume context processing..." }}</p>
+                </div>
+            </div>
+            
+            <div class="card-footer bg-transparent border-top-0 pb-4 px-4">
+                <a href="{{ url_for('static', filename='uploads/resumes/' ~ candidate.resume_path.split('/')[-1].split('\\')[-1]) }}"
+                    target="_blank" class="btn btn-outline-primary w-100 rounded-pill shadow-sm fw-medium">
+                    <i class="bi bi-file-earmark-pdf me-2"></i> View Full Resume
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row">
+    <div class="col-12 text-center py-5 my-5">
+        <div class="p-5 bg-white bg-opacity-75 rounded-4 shadow-sm border border-secondary border-opacity-25 d-inline-block">
+            <h3 class="text-muted fw-bold mb-3"><i class="bi bi-camera-video-off fs-1 d-block mb-3"></i> No Active Interviews</h3>
+            <p class="text-secondary mb-4">Live dashboards will appear here once candidates are authenticated via the Verify endpoint.</p>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<style>
+    .z-index-2 { z-index: 2; }
+    .z-index-3 { z-index: 3; }
+    .blink-me {
+        animation: blinker 1.5s linear infinite;
+    }
+    @keyframes blinker {
+        50% { opacity: 0; }
+    }
+    .animate-pulse {
+        animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+        0% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.2); opacity: 0.7; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    .control-btn {
+        transition: transform 0.2s, background-color 0.2s;
+        border: 1px solid rgba(255,255,255,0.1) !important;
+    }
+    .control-btn:hover {
+        transform: translateY(-2px);
+        background-color: #333 !important;
+    }
+</style>
+
+<!-- Add Bootstrap Icons if not already in base.html -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+{% endblock %}
